@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --cell: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent2: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #1e293b, var(--bg));
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      padding: 24px;
+    }
+    .app {
+      width: min(100%, 420px);
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+    }
+    .status {
+      color: var(--muted);
+      margin-bottom: 20px;
+      min-height: 24px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    button.cell {
+      aspect-ratio: 1;
+      border: 0;
+      border-radius: 18px;
+      background: var(--cell);
+      color: var(--text);
+      font-size: 3rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .12s ease, background .12s ease;
+    }
+    button.cell:hover { transform: translateY(-2px); background: #273449; }
+    button.cell:disabled { cursor: not-allowed; opacity: .95; }
+    .x { color: var(--accent2); }
+    .o { color: var(--accent); }
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .actions button {
+      flex: 1;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: white;
+    }
+    .footer {
+      margin-top: 16px;
+      font-size: .9rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Tic-Tac-Toe</h1>
+    <div class="status" id="status">Spieler X ist dran</div>
+    <section class="board" id="board"></section>
+    <div class="actions">
+      <button id="reset">Neu starten</button>
+    </div>
+    <div class="footer">Einfaches HTML/JavaScript-Deploy</div>
+  </main>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const resetBtn = document.getElementById('reset');
+
+    let board = Array(9).fill('');
+    let currentPlayer = 'X';
+    let gameOver = false;
+
+    const wins = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function render() {
+      boardEl.innerHTML = '';
+      board.forEach((value, index) => {
+        const cell = document.createElement('button');
+        cell.className = `cell ${value ? value.toLowerCase() : ''}`;
+        cell.textContent = value;
+        cell.disabled = !!value || gameOver;
+        cell.addEventListener('click', () => handleMove(index));
+        boardEl.appendChild(cell);
+      });
+    }
+
+    function checkWinner() {
+      for (const [a, b, c] of wins) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return board[a];
+        }
+      }
+      return null;
+    }
+
+    function handleMove(index) {
+      if (board[index] || gameOver) return;
+      board[index] = currentPlayer;
+      const winner = checkWinner();
+
+      if (winner) {
+        statusEl.textContent = `Spieler ${winner} gewinnt!`;
+        gameOver = true;
+      } else if (board.every(Boolean)) {
+        statusEl.textContent = 'Unentschieden.';
+        gameOver = true;
+      } else {
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        statusEl.textContent = `Spieler ${currentPlayer} ist dran`;
+      }
+      render();
+    }
+
+    resetBtn.addEventListener('click', () => {
+      board = Array(9).fill('');
+      currentPlayer = 'X';
+      gameOver = false;
+      statusEl.textContent = 'Spieler X ist dran';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
